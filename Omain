@@ -1,0 +1,443 @@
+-- Cleanup
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local LP = Players.LocalPlayer
+local PGui = LP:WaitForChild("PlayerGui")
+
+if PGui:FindFirstChild("ECLKeyGui") then
+    PGui:FindFirstChild("ECLKeyGui"):Destroy()
+end
+
+local function Tween(o, p, t, style, dir)
+    TweenService:Create(
+        o,
+        TweenInfo.new(t or 0.25, style or Enum.EasingStyle.Quart, dir or Enum.EasingDirection.Out),
+        p
+    ):Play()
+end
+
+local function Corner(p, r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = r or UDim.new(0, 8)
+    c.Parent = p
+    return c
+end
+
+local function Stroke(p, col, thick)
+    local s = Instance.new("UIStroke")
+    s.Color = col
+    s.Thickness = thick or 1
+    s.Parent = p
+    return s
+end
+
+-- ScreenGui
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "ECLKeyGui"
+Gui.ResetOnSpawn = false
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.IgnoreGuiInset = true
+Gui.Parent = PGui
+
+-- Dark overlay
+local Overlay = Instance.new("Frame")
+Overlay.Size = UDim2.new(1, 0, 1, 0)
+Overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Overlay.BackgroundTransparency = 0.4
+Overlay.BorderSizePixel = 0
+Overlay.ZIndex = 1
+Overlay.Parent = Gui
+
+-- Outer glow
+local OGlow = Instance.new("ImageLabel")
+OGlow.Size = UDim2.new(0, 560, 0, 460)
+OGlow.Position = UDim2.new(0.5, -280, 0.5, -230)
+OGlow.BackgroundTransparency = 1
+OGlow.Image = "rbxassetid://6014261993"
+OGlow.ImageColor3 = Color3.fromRGB(34, 211, 238)
+OGlow.ImageTransparency = 0.8
+OGlow.ScaleType = Enum.ScaleType.Slice
+OGlow.SliceCenter = Rect.new(49, 49, 450, 450)
+OGlow.ZIndex = 2
+OGlow.Parent = Gui
+
+-- Main card
+local Card = Instance.new("Frame")
+Card.Size = UDim2.new(0, 420, 0, 0)
+Card.Position = UDim2.new(0.5, 0, 0.5, 0)
+Card.AnchorPoint = Vector2.new(0.5, 0.5)
+Card.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
+Card.BorderSizePixel = 0
+Card.BackgroundTransparency = 1
+Card.ClipsDescendants = true
+Card.ZIndex = 3
+Card.Parent = Gui
+Corner(Card, UDim.new(0, 16))
+local cardStroke = Stroke(Card, Color3.fromRGB(45, 45, 70), 1)
+
+-- Top rainbow bar
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 3)
+TopBar.BackgroundColor3 = Color3.fromRGB(34, 211, 238)
+TopBar.BorderSizePixel = 0
+TopBar.ZIndex = 10
+TopBar.Parent = Card
+local tg = Instance.new("UIGradient")
+tg.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0,   Color3.fromRGB(34, 211, 238)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(168, 85, 247)),
+    ColorSequenceKeypoint.new(1,   Color3.fromRGB(236, 72, 153)),
+})
+tg.Parent = TopBar
+
+-- Content frame
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, 0, 1, 0)
+Content.BackgroundTransparency = 1
+Content.ZIndex = 4
+Content.Parent = Card
+
+-- Icon ring
+local IconRing = Instance.new("Frame")
+IconRing.Size = UDim2.new(0, 62, 0, 62)
+IconRing.Position = UDim2.new(0.5, -31, 0, 28)
+IconRing.BackgroundColor3 = Color3.fromRGB(14, 14, 26)
+IconRing.BorderSizePixel = 0
+IconRing.ZIndex = 5
+IconRing.Parent = Content
+Corner(IconRing, UDim.new(1, 0))
+Stroke(IconRing, Color3.fromRGB(34, 211, 238), 2)
+
+local IconGlow = Instance.new("ImageLabel")
+IconGlow.Size = UDim2.new(1, 28, 1, 28)
+IconGlow.Position = UDim2.new(0, -14, 0, -14)
+IconGlow.BackgroundTransparency = 1
+IconGlow.Image = "rbxassetid://5028857084"
+IconGlow.ImageColor3 = Color3.fromRGB(34, 211, 238)
+IconGlow.ImageTransparency = 0.65
+IconGlow.ZIndex = 4
+IconGlow.Parent = IconRing
+
+local IconTxt = Instance.new("TextLabel")
+IconTxt.Size = UDim2.new(1, 0, 1, 0)
+IconTxt.BackgroundTransparency = 1
+IconTxt.Text = "🔑"
+IconTxt.TextSize = 26
+IconTxt.Font = Enum.Font.GothamBold
+IconTxt.ZIndex = 6
+IconTxt.Parent = IconRing
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Position = UDim2.new(0, 0, 0, 102)
+Title.BackgroundTransparency = 1
+Title.Text = "ECL KEY PANEL"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Title.ZIndex = 5
+Title.Parent = Content
+local titleGrad = Instance.new("UIGradient")
+titleGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0,   Color3.fromRGB(34, 211, 238)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(168, 85, 247)),
+    ColorSequenceKeypoint.new(1,   Color3.fromRGB(236, 72, 153)),
+})
+titleGrad.Parent = Title
+
+-- Subtitle
+local Sub = Instance.new("TextLabel")
+Sub.Size = UDim2.new(1, 0, 0, 18)
+Sub.Position = UDim2.new(0, 0, 0, 136)
+Sub.BackgroundTransparency = 1
+Sub.Text = "Enter your key to continue"
+Sub.TextColor3 = Color3.fromRGB(90, 90, 130)
+Sub.Font = Enum.Font.Gotham
+Sub.TextSize = 12
+Sub.ZIndex = 5
+Sub.Parent = Content
+
+-- Divider
+local Div = Instance.new("Frame")
+Div.Size = UDim2.new(0.75, 0, 0, 1)
+Div.Position = UDim2.new(0.125, 0, 0, 164)
+Div.BackgroundColor3 = Color3.fromRGB(40, 40, 65)
+Div.BorderSizePixel = 0
+Div.ZIndex = 5
+Div.Parent = Content
+local dg = Instance.new("UIGradient")
+dg.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0,   Color3.fromRGB(10, 10, 18)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(60, 60, 100)),
+    ColorSequenceKeypoint.new(1,   Color3.fromRGB(10, 10, 18)),
+})
+dg.Parent = Div
+
+-- Textbox background
+local BoxBG = Instance.new("Frame")
+BoxBG.Size = UDim2.new(1, -40, 0, 46)
+BoxBG.Position = UDim2.new(0, 20, 0, 180)
+BoxBG.BackgroundColor3 = Color3.fromRGB(16, 16, 28)
+BoxBG.BorderSizePixel = 0
+BoxBG.ZIndex = 5
+BoxBG.Parent = Content
+Corner(BoxBG, UDim.new(0, 10))
+local boxStroke = Stroke(BoxBG, Color3.fromRGB(40, 40, 65), 1)
+
+local BoxIconLbl = Instance.new("TextLabel")
+BoxIconLbl.Size = UDim2.new(0, 38, 1, 0)
+BoxIconLbl.BackgroundTransparency = 1
+BoxIconLbl.Text = "⌨"
+BoxIconLbl.TextColor3 = Color3.fromRGB(70, 70, 110)
+BoxIconLbl.Font = Enum.Font.GothamSemiBold
+BoxIconLbl.TextSize = 16
+BoxIconLbl.ZIndex = 6
+BoxIconLbl.Parent = BoxBG
+
+local BoxDivLine = Instance.new("Frame")
+BoxDivLine.Size = UDim2.new(0, 1, 0.55, 0)
+BoxDivLine.Position = UDim2.new(0, 37, 0.225, 0)
+BoxDivLine.BackgroundColor3 = Color3.fromRGB(40, 40, 65)
+BoxDivLine.BorderSizePixel = 0
+BoxDivLine.ZIndex = 6
+BoxDivLine.Parent = BoxBG
+
+local KeyBox = Instance.new("TextBox")
+KeyBox.Size = UDim2.new(1, -50, 1, 0)
+KeyBox.Position = UDim2.new(0, 46, 0, 0)
+KeyBox.BackgroundTransparency = 1
+KeyBox.Text = ""
+KeyBox.PlaceholderText = "Paste your key here..."
+KeyBox.TextColor3 = Color3.fromRGB(220, 220, 255)
+KeyBox.PlaceholderColor3 = Color3.fromRGB(65, 65, 100)
+KeyBox.Font = Enum.Font.GothamSemiBold
+KeyBox.TextSize = 13
+KeyBox.TextXAlignment = Enum.TextXAlignment.Left
+KeyBox.ClearTextOnFocus = false
+KeyBox.ZIndex = 7
+KeyBox.Parent = BoxBG
+
+KeyBox.Focused:Connect(function()
+    Tween(boxStroke, {Color = Color3.fromRGB(34, 211, 238)})
+    Tween(BoxBG, {BackgroundColor3 = Color3.fromRGB(18, 18, 32)})
+end)
+KeyBox.FocusLost:Connect(function()
+    Tween(boxStroke, {Color = Color3.fromRGB(40, 40, 65)})
+    Tween(BoxBG, {BackgroundColor3 = Color3.fromRGB(16, 16, 28)})
+end)
+
+-- Status label
+local StatusLbl = Instance.new("TextLabel")
+StatusLbl.Size = UDim2.new(1, -40, 0, 16)
+StatusLbl.Position = UDim2.new(0, 20, 0, 230)
+StatusLbl.BackgroundTransparency = 1
+StatusLbl.Text = ""
+StatusLbl.TextColor3 = Color3.fromRGB(90, 90, 130)
+StatusLbl.Font = Enum.Font.Gotham
+StatusLbl.TextSize = 11
+StatusLbl.ZIndex = 5
+StatusLbl.Parent = Content
+
+-- GET KEY button
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Size = UDim2.new(0, 170, 0, 44)
+GetKeyBtn.Position = UDim2.new(0, 20, 0, 254)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(16, 16, 28)
+GetKeyBtn.Text = ""
+GetKeyBtn.AutoButtonColor = false
+GetKeyBtn.BorderSizePixel = 0
+GetKeyBtn.ZIndex = 5
+GetKeyBtn.Parent = Content
+Corner(GetKeyBtn, UDim.new(0, 10))
+Stroke(GetKeyBtn, Color3.fromRGB(55, 55, 90), 1)
+
+local GetKeyTint = Instance.new("Frame")
+GetKeyTint.Size = UDim2.new(1, 0, 1, 0)
+GetKeyTint.BackgroundColor3 = Color3.fromRGB(34, 211, 238)
+GetKeyTint.BackgroundTransparency = 0.92
+GetKeyTint.BorderSizePixel = 0
+GetKeyTint.ZIndex = 5
+GetKeyTint.Parent = GetKeyBtn
+Corner(GetKeyTint, UDim.new(0, 10))
+
+local GetKeyLbl = Instance.new("TextLabel")
+GetKeyLbl.Size = UDim2.new(1, 0, 1, 0)
+GetKeyLbl.BackgroundTransparency = 1
+GetKeyLbl.Text = "🔗  Get Key"
+GetKeyLbl.TextColor3 = Color3.fromRGB(34, 211, 238)
+GetKeyLbl.Font = Enum.Font.GothamSemiBold
+GetKeyLbl.TextSize = 14
+GetKeyLbl.ZIndex = 6
+GetKeyLbl.Parent = GetKeyBtn
+
+GetKeyBtn.MouseEnter:Connect(function()
+    Tween(GetKeyBtn, {BackgroundColor3 = Color3.fromRGB(20, 20, 36)})
+    Tween(GetKeyTint, {BackgroundTransparency = 0.84})
+end)
+GetKeyBtn.MouseLeave:Connect(function()
+    Tween(GetKeyBtn, {BackgroundColor3 = Color3.fromRGB(16, 16, 28)})
+    Tween(GetKeyTint, {BackgroundTransparency = 0.92})
+end)
+GetKeyBtn.MouseButton1Down:Connect(function()
+    Tween(GetKeyBtn, {Size = UDim2.new(0, 165, 0, 40)})
+end)
+GetKeyBtn.MouseButton1Up:Connect(function()
+    Tween(GetKeyBtn, {Size = UDim2.new(0, 170, 0, 44)})
+    -- Sets the key directly in the box so user can see it
+    KeyBox.Text = "ECLIPSE"
+    Tween(boxStroke, {Color = Color3.fromRGB(34, 211, 238)})
+    StatusLbl.Text = "✓  Key loaded into the box!"
+    StatusLbl.TextColor3 = Color3.fromRGB(34, 211, 238)
+    task.delay(2.5, function()
+        StatusLbl.Text = ""
+        Tween(boxStroke, {Color = Color3.fromRGB(40, 40, 65)})
+    end)
+end)
+
+-- SUBMIT button
+local SubmitBtn = Instance.new("TextButton")
+SubmitBtn.Size = UDim2.new(0, 170, 0, 44)
+SubmitBtn.Position = UDim2.new(0, 210, 0, 254)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(34, 211, 238)
+SubmitBtn.Text = ""
+SubmitBtn.AutoButtonColor = false
+SubmitBtn.BorderSizePixel = 0
+SubmitBtn.ZIndex = 5
+SubmitBtn.Parent = Content
+Corner(SubmitBtn, UDim.new(0, 10))
+
+local submitGrad = Instance.new("UIGradient")
+submitGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 211, 238)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(99, 102, 241)),
+})
+submitGrad.Rotation = 45
+submitGrad.Parent = SubmitBtn
+
+local SubmitGlow = Instance.new("ImageLabel")
+SubmitGlow.Size = UDim2.new(1, 20, 1, 20)
+SubmitGlow.Position = UDim2.new(0, -10, 0, -10)
+SubmitGlow.BackgroundTransparency = 1
+SubmitGlow.Image = "rbxassetid://5028857084"
+SubmitGlow.ImageColor3 = Color3.fromRGB(34, 211, 238)
+SubmitGlow.ImageTransparency = 0.7
+SubmitGlow.ZIndex = 4
+SubmitGlow.Parent = SubmitBtn
+
+local SubmitLbl = Instance.new("TextLabel")
+SubmitLbl.Size = UDim2.new(1, 0, 1, 0)
+SubmitLbl.BackgroundTransparency = 1
+SubmitLbl.Text = "Submit  →"
+SubmitLbl.TextColor3 = Color3.fromRGB(5, 5, 15)
+SubmitLbl.Font = Enum.Font.GothamBold
+SubmitLbl.TextSize = 14
+SubmitLbl.ZIndex = 6
+SubmitLbl.Parent = SubmitBtn
+
+SubmitBtn.MouseEnter:Connect(function()
+    Tween(SubmitBtn, {BackgroundColor3 = Color3.fromRGB(70, 225, 255)})
+    Tween(SubmitGlow, {ImageTransparency = 0.5})
+end)
+SubmitBtn.MouseLeave:Connect(function()
+    Tween(SubmitBtn, {BackgroundColor3 = Color3.fromRGB(34, 211, 238)})
+    Tween(SubmitGlow, {ImageTransparency = 0.7})
+end)
+SubmitBtn.MouseButton1Down:Connect(function()
+    Tween(SubmitBtn, {Size = UDim2.new(0, 165, 0, 40)})
+end)
+SubmitBtn.MouseButton1Up:Connect(function()
+    Tween(SubmitBtn, {Size = UDim2.new(0, 170, 0, 44)})
+end)
+
+-- KEY CHECK
+local VALID_KEY = "ECLIPSE"
+local attempts  = 0
+local checking  = false
+
+local function CheckKey()
+    if checking then return end
+    checking = true
+
+    local entered = KeyBox.Text
+
+    if entered == VALID_KEY then
+        -- ✅ CORRECT
+        StatusLbl.Text = "✓  Key accepted! Loading..."
+        StatusLbl.TextColor3 = Color3.fromRGB(52, 211, 153)
+
+        Tween(boxStroke,  {Color = Color3.fromRGB(52, 211, 153)})
+        Tween(BoxBG,      {BackgroundColor3 = Color3.fromRGB(10, 24, 18)})
+        Tween(cardStroke, {Color = Color3.fromRGB(52, 211, 153)})
+        Tween(OGlow,      {ImageColor3 = Color3.fromRGB(52, 211, 153)})
+
+        SubmitLbl.Text = "✓  Verified!"
+        Tween(SubmitBtn, {BackgroundColor3 = Color3.fromRGB(52, 211, 153)})
+
+        task.wait(1.4)
+
+        Tween(Card,    {Size = UDim2.new(0, 420, 0, 0), BackgroundTransparency = 1}, 0.45, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+        Tween(Overlay, {BackgroundTransparency = 1}, 0.45)
+        Tween(OGlow,   {ImageTransparency = 1}, 0.4)
+
+        task.wait(0.5)
+        Gui:Destroy()
+
+        -- ══════════════════════════════════
+        --  YOUR SCRIPT LOADS HERE
+        -- ══════════════════════════════════
+        print("ECLIPSE key accepted — load your script here!")
+
+    else
+        -- ❌ WRONG
+        attempts += 1
+        StatusLbl.TextColor3 = Color3.fromRGB(248, 113, 113)
+        StatusLbl.Text = "✗  Wrong key.  (Attempt " .. attempts .. ")"
+
+        Tween(boxStroke,  {Color = Color3.fromRGB(248, 113, 113)})
+        Tween(BoxBG,      {BackgroundColor3 = Color3.fromRGB(24, 10, 14)})
+        Tween(cardStroke, {Color = Color3.fromRGB(248, 113, 113)})
+        Tween(OGlow,      {ImageColor3 = Color3.fromRGB(248, 113, 113)})
+
+        -- Shake
+        local base = Card.Position
+        for i = 1, 5 do
+            Tween(Card, {Position = UDim2.new(
+                base.X.Scale,
+                base.X.Offset + (i % 2 == 0 and 7 or -7),
+                base.Y.Scale,
+                base.Y.Offset
+            )}, 0.05)
+            task.wait(0.055)
+        end
+        Tween(Card, {Position = base}, 0.1)
+
+        task.wait(2)
+        Tween(boxStroke,  {Color = Color3.fromRGB(40, 40, 65)})
+        Tween(BoxBG,      {BackgroundColor3 = Color3.fromRGB(16, 16, 28)})
+        Tween(cardStroke, {Color = Color3.fromRGB(45, 45, 70)})
+        Tween(OGlow,      {ImageColor3 = Color3.fromRGB(34, 211, 238)})
+        StatusLbl.Text = ""
+        checking = false
+    end
+end
+
+SubmitBtn.MouseButton1Click:Connect(CheckKey)
+
+-- Enter key also submits
+UserInputService.InputBegan:Connect(function(i, gp)
+    if gp then return end
+    if i.KeyCode == Enum.KeyCode.Return then
+        CheckKey()
+    end
+end)
+
+-- Open animation
+task.wait(0.08)
+Tween(
+    Card,
+    {Size = UDim2.new(0, 420, 0, 318), BackgroundTransparency = 0},
+    0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out
+)
